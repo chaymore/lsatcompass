@@ -36,7 +36,8 @@
       --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
       --radius-sm: 2px;
-      --width: 720px;
+      --width: 1040px;
+      --form-width: 720px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,7 +106,7 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 7;
+      aspect-ratio: 16 / 6;
       object-fit: cover;
       background: var(--surface-paper);
     }
@@ -138,12 +139,14 @@
       margin-top: 12px;
       font-family: var(--display);
       font-weight: 400;
-      font-size: clamp(44px, 9vw, 64px);
+      font-size: clamp(44px, 6.2vw, 72px);
       line-height: 1;
       letter-spacing: 0;
-      max-width: 13ch;
     }
-    .lede { margin-top: 20px; max-width: 54ch; font-size: 17px; line-height: 28px; color: var(--ink); }
+    /* On wide screens the headline stays on one line. */
+    @media (min-width: 760px) { .intro h1 { white-space: nowrap; } }
+    .panel, .choices, .step > p, .loader, .numbered { max-width: var(--form-width); }
+    .lede { margin-top: 20px; max-width: 62ch; font-size: 17px; line-height: 28px; color: var(--ink); }
     .lede + .lede { margin-top: 12px; color: var(--ink-muted); }
 
     /* Progress: three hairline steps; the current one is gold */
@@ -397,7 +400,7 @@
     .sub { margin-top: 8px; color: var(--ink-muted); }
 
     /* The map: five waypoints on the painted trail open the five path steps */
-    .map { position: relative; margin-top: 32px; width: min(1000px, calc(100vw - 32px)); margin-left: calc(50% - min(500px, 50vw - 16px)); }
+    .map { position: relative; margin-top: 32px; }
     .map img { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 1072; background: var(--surface-paper); }
     .waypoint {
       position: absolute;
