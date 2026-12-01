@@ -89,3 +89,18 @@ echo 'OPENROUTER_API_KEY=...' > .dev.vars   # .dev.vars is gitignored
 echo 'PINECONE_API_KEY=...' >> .dev.vars
 npm run dev         # http://localhost:8787
 ```
+
+## Look and images
+
+The site follows Caleb's personal design system: forest green, paper and white grounds, gold for one line or mark, red for one spark. Headings use Cochin on Apple devices and Cormorant Garamond elsewhere.
+
+| File | Where it shows |
+|---|---|
+| `public/favicon.svg` | The logo: a compass whose needle is a wandering gold path from a red "you are here" dot. The header and footer use the same mark inline. |
+| `public/img/trailhead.webp` | Start screen |
+| `public/img/lookout.webp` | Score screen |
+| `public/img/summit.webp` | Goal screen |
+| `public/img/camp.webp` | Loading screen |
+| `public/img/map.webp` | Results. The 5 numbered waypoint buttons sit on the painted circles; their positions are the `left`/`top` percentages on each `.waypoint` in `index.html`. |
+
+The illustrations are AI-generated through OpenRouter (FLUX.2 Pro, with one Gemini edit). If you replace `map.webp`, update the waypoint percentages to match the new image.
