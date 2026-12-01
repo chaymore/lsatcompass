@@ -96,7 +96,7 @@ The site follows Caleb's personal design system: forest green, paper and white g
 
 | File | Where it shows |
 |---|---|
-| `public/favicon.svg` | The logo: a compass whose needle is a wandering gold path from a red "you are here" dot. The header and footer use the same mark inline. |
+| `public/favicon.svg` | The logo: a classic 4-point compass rose with a red north point. The header and footer use the same mark inline. |
 | `public/img/trailhead.webp` | Start screen |
 | `public/img/lookout.webp` | Score screen |
 | `public/img/summit.webp` | Goal screen |
