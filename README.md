@@ -102,5 +102,9 @@ The site follows Caleb's personal design system: forest green, paper and white g
 | `public/img/summit.webp` | Goal screen |
 | `public/img/camp.webp` | Loading screen |
 | `public/img/map.webp` | Results. The 5 numbered waypoint buttons sit on the painted circles; their positions are the `left`/`top` percentages on each `.waypoint` in `index.html`. |
+| `public/img/journey-1.webp` to `journey-5.webp` | The journey. One forest scene per study step, in step order. |
+| `public/img/foliage.webp` | The fly-through. A transparent frame of leaves that rushes past the screen between steps. |
 
-The illustrations are AI-generated through OpenRouter (FLUX.2 Pro, with one Gemini edit). If you replace `map.webp`, update the waypoint percentages to match the new image.
+The illustrations are AI-generated through OpenRouter (FLUX.2 Pro and Gemini 3 Pro Image). If you replace `map.webp`, update the waypoint percentages to match the new image.
+
+The journey animation uses the Web Animations API (`flyThrough` in `index.html`). If the visitor's system asks for reduced motion, the steps change with no animation.
