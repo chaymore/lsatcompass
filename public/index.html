@@ -137,11 +137,14 @@
     .intro h1 { margin-top: 32px; }
     h1 {
       margin-top: 12px;
-      font-family: var(--display);
-      font-weight: 400;
+      /* Cormorant first, so the headline looks the same on every device.
+         Academy Engraved set very wide word gaps at this size. */
+      font-family: "Cormorant Garamond", var(--display);
+      font-weight: 500;
       font-size: clamp(44px, 6.2vw, 72px);
       line-height: 1;
-      letter-spacing: 0;
+      letter-spacing: -0.01em;
+      word-spacing: -0.05em;
     }
     /* On wide screens the headline stays on one line. */
     @media (min-width: 760px) { .intro h1 { white-space: nowrap; } }
