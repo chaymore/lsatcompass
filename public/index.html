@@ -179,7 +179,7 @@
     .step { display: none; animation: rise 0.35s ease both; }
     .step.active { display: block; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .step, .bar-fill, .loader-bar span, .step-panel, .journey-scene img { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .step, .bar-fill, .loader-bar span, .step-panel, .j-bg { animation: none !important; transition: none !important; } }
 
     h2 {
       font-family: var(--serif);
@@ -425,7 +425,6 @@
     .btn-lg { padding: 16px 28px; font-size: 18px; }
     .journey-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
     .journey-cta .note { margin: 0; }
-    .trail-bar { display: grid; gap: 16px; padding-top: 24px; justify-items: start; }
     .trail { list-style: none; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; }
     .trail::before { content: ''; position: absolute; top: 16px; left: 10%; right: 10%; border-top: 2px dotted var(--gold); }
     .trail button { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 2px; background: none; border: 0; color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -434,10 +433,39 @@
     .trail .done .trail-dot { background: var(--forest-soft); }
     .trail [aria-current=step] { color: var(--ink); }
     .trail [aria-current=step] .trail-dot { background: var(--forest); color: var(--on-forest); box-shadow: 0 0 0 3px var(--gold); }
-    .journey-scene { margin: 24px 0 0; overflow: hidden; background: var(--surface-paper); }
-    .journey-scene img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 6; object-fit: cover; animation: drift 24s ease-in-out infinite alternate; }
-    @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translateY(-1%); } }
-    .journey-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--forest); }
+    .journey-nav { display: flex; justify-content: space-between; gap: 12px; }
+    html.journey-open { overflow: hidden; }
+    .journey { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: var(--forest-deep); }
+    .j-stage, .j-group { position: absolute; inset: 0; overflow: hidden; }
+    .j-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; }
+    .j-bg { animation: drift 30s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .j-group img { will-change: transform; }
+    .j-top { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 24px; padding: 20px max(16px, calc(50% - 520px)) 48px; background: linear-gradient(rgba(27, 46, 30, 0.85), rgba(27, 46, 30, 0)); }
+    .j-close { padding: 7px 14px; background: rgba(27, 46, 30, 0.35); border: 1px solid rgba(246, 243, 234, 0.7); border-radius: var(--radius-sm); color: var(--surface-paper); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .j-close:hover { background: rgba(246, 243, 234, 0.18); }
+    .j-top .trail button { color: rgba(246, 243, 234, 0.9); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+    .j-top .trail [aria-current=step] { color: #FFFFFF; }
+    .j-top .trail-dot { background: var(--surface-paper); text-shadow: none; }
+    .j-top .trail .done .trail-dot { background: var(--forest-soft); }
+    .j-top .trail [aria-current=step] .trail-dot { background: var(--forest); }
+    .j-card { --tan: #F1E9D6; position: absolute; left: 0; right: 0; top: clamp(128px, 22vh, 220px); bottom: 24px; width: min(760px, calc(100% - 32px)); margin: 0 auto; display: flex; flex-direction: column; background: var(--tan); border-top: 3px solid var(--gold); border-radius: var(--radius-sm); box-shadow: 0 30px 80px rgba(10, 20, 12, 0.5); }
+    .j-card-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 32px 40px 32px; }
+    .j-card .step-panel { margin-top: 0; }
+    .j-card .journey-nav { padding: 16px 40px; border-top: 1px solid rgba(86, 98, 79, 0.3); }
+    .j-card .option-card, .j-card .ladder, .j-card .ladder > li { border-color: rgba(86, 98, 79, 0.25); }
+
+    /* The summary at the end of the journey */
+    .summary-list { list-style: none; counter-reset: s; margin-top: 32px; border-top: 1px solid var(--forest); }
+    .summary-list > li { counter-increment: s; display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: 24px 0; border-bottom: 1px solid var(--rule); }
+    .summary-list > li::before { content: counter(s); font-family: var(--serif); font-size: 32px; line-height: 1; color: var(--gold-text); }
+    .summary-list h3 { margin: 6px 0 0; font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 30px; color: var(--ink); }
+    .summary-list p { margin-top: 8px; color: var(--ink-muted); }
+    .summary-list .links { margin-top: 10px; }
+    .summary-list h3 .price { font-family: var(--sans); font-size: 14px; }
+    .summary-coach { margin-top: 32px; padding: 24px; background: var(--forest-soft); border-top: 2px solid var(--forest); }
+    .summary-coach .btn { margin-top: 14px; }
+    .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
     #j-next { margin-left: auto; }
     .whoosh { position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; }
     .whoosh img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform, opacity, filter; }
@@ -527,7 +555,13 @@
       .trail button { font-size: 10px; letter-spacing: 0; }
       .trail-dot { width: 30px; height: 30px; font-size: 16px; }
       .trail::before { top: 14px; }
-      .journey-scene img { aspect-ratio: 4 / 3; }
+      .j-top { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 12px 40px; }
+      .j-close { justify-self: start; }
+      .j-card { top: max(30vh, 170px); bottom: 0; width: 100%; border-radius: 0; }
+      .j-card-body { padding: 24px 20px; }
+      .j-card .journey-nav { padding: 12px 20px; }
+      .j-card .journey-nav .btn { padding-left: 16px; padding-right: 16px; }
+      .summary-list > li { grid-template-columns: 36px minmax(0, 1fr); }
       .btn-lg { width: 100%; justify-content: center; }
       .headline { font-size: 28px; line-height: 34px; }
       .journal-options { grid-template-columns: 1fr; }
@@ -760,19 +794,82 @@
       </div>
     </div>
 
-    <div id="journey" hidden>
-      <div class="trail-bar">
-        <button class="link-btn" type="button" id="to-map">← Back to the map</button>
-        <ol class="trail" aria-label="Your path">
-          <li><button type="button" data-step="0"><span class="trail-dot">1</span><span class="trail-label">Foundations</span></button></li>
-          <li><button type="button" data-step="1"><span class="trail-dot">2</span><span class="trail-label">Practice</span></button></li>
-          <li><button type="button" data-step="2"><span class="trail-dot">3</span><span class="trail-label">Journal</span></button></li>
-          <li><button type="button" data-step="3"><span class="trail-dot">4</span><span class="trail-label">Reasoning</span></button></li>
-          <li><button type="button" data-step="4"><span class="trail-dot">5</span><span class="trail-label">Schedule</span></button></li>
-        </ol>
-      </div>
-      <figure class="journey-scene" id="journey-scene"><img id="journey-img" src="/img/journey-1.webp" alt="" width="1600" height="893" /></figure>
 
+    <div id="summary" hidden>
+      <div class="section">
+        <span class="label-caps">Your path, at a glance</span>
+        <h2 class="headline" id="summary-title" tabindex="-1">You've walked the whole path.</h2>
+        <p class="headline-sub">Here is everything you need, in one list. Come back to it whenever you need it.</p>
+        <ol class="summary-list">
+          <li>
+            <div>
+              <span class="label-caps">Practice questions</span>
+              <h3 class="option-top"><span>LawHub Advantage</span><span class="price">$124/year</span></h3>
+              <p>Required. Every official PrepTest, in the real test format. Free with an LSAC fee waiver.</p>
+              <p class="links"><a href="https://www.lawhub.org/prepare-for-the-lsat/prepare-with-lawhub" target="_blank" rel="noopener">Get LawHub Advantage</a></p>
+              <p class="note">Optional, on top of it: <a href="https://lsatdemon.com/" target="_blank" rel="noopener">LSAT Demon</a> (from $95/mo) or <a href="https://7sage.com/self-study/pricing" target="_blank" rel="noopener">7Sage</a> (from $69/mo).</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="label-caps">Reasoning help</span>
+              <h3>Find where your thinking went wrong</h3>
+              <p>Paste a missed question into an AI model and ask where your reasoning went off. LSAT Demon and 7Sage also explain every official question.</p>
+              <p class="links"><a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a><a href="#chat-form" data-open="3">Ask the tutor here</a></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="label-caps">Wrong answer journal</span>
+              <h3>Write down every miss</h3>
+              <p>Log each question you miss or guess on, then redo it a week later without your notes.</p>
+              <p class="links"><a href="/templates/lsat-wrong-answer-journal.xlsx" download>Spreadsheet template</a><a href="/templates/lsat-wrong-answer-journal.docx" download>Document template</a></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="label-caps">Schedule</span>
+              <h3>Study a little, most days</h3>
+              <p id="sum-schedule">Follow your week-by-week plan, and take a full timed practice test every week or two.</p>
+              <p class="links"><a href="#out-weeks" data-open="4">See your week-by-week plan</a></p>
+            </div>
+          </li>
+        </ol>
+        <div class="coach-card summary-coach">
+          <img src="/caleb.jpg" alt="" width="64" height="64" />
+          <div>
+            <h3>Want a coach?</h3>
+            <p>I scored a 180, and I coach a small number of students. I can review your misses with you and keep you on track.</p>
+            <a class="btn" href="#coach" data-open="3" data-contact>Send Caleb a message</a>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn secondary" type="button" id="again">Walk the path again</button>
+          <button class="link-btn" type="button" id="sum-map">Back to the map</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="journey" id="journey" hidden role="dialog" aria-modal="true" aria-label="Your path to a higher score">
+  <div class="j-stage" aria-hidden="true">
+    <img class="j-bg" id="j-bg" src="/img/journey-1.webp" alt="" />
+    <div class="j-group" id="j-from" hidden></div>
+    <div class="j-group" id="j-to" hidden></div>
+  </div>
+  <div class="j-top">
+    <button class="j-close" type="button" id="to-map">← Map</button>
+    <ol class="trail" aria-label="Your path">
+      <li><button type="button" data-step="0"><span class="trail-dot">1</span><span class="trail-label">Foundations</span></button></li>
+      <li><button type="button" data-step="1"><span class="trail-dot">2</span><span class="trail-label">Practice</span></button></li>
+      <li><button type="button" data-step="2"><span class="trail-dot">3</span><span class="trail-label">Journal</span></button></li>
+      <li><button type="button" data-step="3"><span class="trail-dot">4</span><span class="trail-label">Reasoning</span></button></li>
+      <li><button type="button" data-step="4"><span class="trail-dot">5</span><span class="trail-label">Schedule</span></button></li>
+    </ol>
+  </div>
+  <div class="j-card" id="j-card">
+    <div class="j-card-body" id="j-card-body">
       <div class="step-panel" id="step-foundation" hidden>
             <div class="step-body">
               <h3 class="panel-title">Step 1: Learn the foundations</h3>
@@ -918,13 +1015,13 @@
               </div>
             </div>
       </div>
-      <div class="journey-nav">
-        <button class="btn secondary" type="button" id="j-prev">← Previous step</button>
-        <button class="btn" type="button" id="j-next">Next step →</button>
-      </div>
     </div>
-  </section>
-</main>
+    <div class="journey-nav">
+      <button class="btn secondary" type="button" id="j-prev">← Previous</button>
+      <button class="btn" type="button" id="j-next">Next →</button>
+    </div>
+  </div>
+</div>
 
 <div class="whoosh" id="whoosh" hidden aria-hidden="true">
   <img id="w-scene" alt="" />
@@ -1119,7 +1216,8 @@ function renderResults(data) {
   $('start-note').textContent = strong
     ? 'It starts at step 2, since you already have the foundation. Or select any waypoint on the map.'
     : 'Or select any waypoint on the map.';
-  showJourney(false);
+  if (journeyOpen) lockPage(false);
+  setView('overview');
   setStep(state.startStep);
 
   const sections = [
@@ -1158,6 +1256,9 @@ function renderResults(data) {
     : '<p class="empty">We couldn\'t build your weekly plan this time. Go back and try again.</p>';
 
   state.weeks = weeks;
+  const hoursBtn = $('hours').querySelector('[aria-pressed=true]');
+  const dayList = (state.days || []).join(', ');
+  $('sum-schedule').textContent = `Study ${hoursBtn ? `${hoursBtn.textContent} hours a week` : 'most days'}${dayList ? `, on ${dayList}` : ''}. Follow your week-by-week plan, and take a full timed practice test every week or two.`;
   calendarLink = null;
   $('calendar-box').hidden = !weeks.some(w => (w.tasks || []).length);
   $('calendar-start').textContent = planStart().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -1186,28 +1287,44 @@ function percentBelow(score) {
 
 // ---------- the journey ----------
 
-// The five steps of the study path. Each one has its own scene on the trail.
+// The five steps of the study path. Each one has its own forest scene.
 const STEPS = [
-  { id: 'step-foundation', name: 'Learn the foundations', img: 'img/journey-1.webp' },
-  { id: 'step-practice', name: 'Start practicing questions', img: 'img/journey-2.webp' },
-  { id: 'step-journal', name: 'Keep a wrong answer journal', img: 'img/journey-3.webp' },
-  { id: 'step-reasoning', name: 'Correct your reasoning', img: 'img/journey-4.webp' },
-  { id: 'step-schedule', name: 'Keep a consistent schedule', img: 'img/journey-5.webp' },
+  { id: 'step-foundation', short: 'Foundations', name: 'Learn the foundations', img: '/img/journey-1.webp' },
+  { id: 'step-practice', short: 'Practice', name: 'Start practicing questions', img: '/img/journey-2.webp' },
+  { id: 'step-journal', short: 'Journal', name: 'Keep a wrong answer journal', img: '/img/journey-3.webp' },
+  { id: 'step-reasoning', short: 'Reasoning', name: 'Correct your reasoning', img: '/img/journey-4.webp' },
+  { id: 'step-schedule', short: 'Schedule', name: 'Keep a consistent schedule', img: '/img/journey-5.webp' },
 ];
-STEPS.forEach(st => { const im = new Image(); im.src = st.img; }); // preload, so the fly-through never waits
+STEPS.forEach(st => { const im = new Image(); im.src = st.img; }); // preload, so the walk never waits
 let currentStep = 0;
 let flying = false;
+let journeyOpen = false;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function showJourney(on) {
-  $('overview').hidden = on;
+const animate = (el, frames, ms, easing = 'cubic-bezier(.55,0,.25,1)') =>
+  el.animate(frames, { duration: ms, easing, fill: 'forwards' }).finished;
+const clearAnims = (...els) => els.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+const decoded = async src => { const im = new Image(); im.src = src; try { await im.decode(); } catch {} };
+
+// The results page shows the map overview or, after the journey, the summary.
+function setView(view) {
+  $('overview').hidden = view !== 'overview';
+  $('summary').hidden = view !== 'summary';
+}
+
+// The journey covers the whole screen. While it is open, the page under it is inert.
+function lockPage(on) {
+  journeyOpen = on;
   $('journey').hidden = !on;
+  document.documentElement.classList.toggle('journey-open', on);
+  document.querySelectorAll('.topbar-band, main, .site-foot').forEach(el => { el.inert = on; });
 }
 
 function setStep(i) {
   currentStep = i;
   STEPS.forEach((st, k) => { $(st.id).hidden = k !== i; });
-  $('journey-img').src = STEPS[i].img;
+  $('j-bg').src = STEPS[i].img;
+  $('j-card-body').scrollTop = 0;
   document.querySelectorAll('.trail button').forEach(btn => {
     const k = Number(btn.dataset.step);
     btn.classList.toggle('done', k < i);
@@ -1216,8 +1333,8 @@ function setStep(i) {
   });
   $('j-prev').hidden = i === 0;
   $('j-next').innerHTML = i < STEPS.length - 1
-    ? `Next: ${escapeHtml(STEPS[i + 1].name)} <span aria-hidden="true">→</span>`
-    : 'Finish: back to the map';
+    ? `Next: ${escapeHtml(STEPS[i + 1].short)} <span aria-hidden="true">→</span>`
+    : 'Finish: see your summary <span aria-hidden="true">→</span>';
 }
 
 function focusStep() {
@@ -1225,12 +1342,60 @@ function focusStep() {
   if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
 }
 
-const animate = (el, frames, ms, easing = 'cubic-bezier(.55,0,.25,1)') =>
-  el.animate(frames, { duration: ms, easing, fill: 'forwards' }).finished;
+const cardOut = () => { clearAnims($('j-card'));
+  return animate($('j-card'), [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px)' }], 260, 'ease-in'); };
+const cardIn = () => { clearAnims($('j-card'));
+  return animate($('j-card'), [{ opacity: 0, transform: 'translateY(56px) scale(0.97)' }, { opacity: 1, transform: 'none' }], 560, 'cubic-bezier(.2,.9,.3,1.12)'); };
 
-// The fly-through: zoom into the current picture while leaves rush past,
-// swap the page underneath, then settle into the next scene.
-async function flyThrough({ fromSrc, fromRect, origin = '50% 60%', toSrc, forward = true, swap }) {
+// Motion blur. Each scene is drawn several times, each copy zoomed a little more,
+// and the copies are averaged (copy k has opacity 1/(k+1)). The wider the spread, the stronger the blur.
+const GHOSTS = 8;
+function fillGroup(group, src) {
+  group.innerHTML = Array.from({ length: GHOSTS }, (_, k) => `<img src="${src}" alt="" style="opacity:${1 / (k + 1)}">`).join('');
+  group.hidden = false;
+}
+function drawGroup(group, scale, spread, opacity) {
+  group.style.opacity = opacity;
+  [...group.children].forEach((img, k) => { img.style.transform = `scale(${scale * (1 + spread * k / (GHOSTS - 1))})`; });
+}
+async function blurWalk(fromSrc, toSrc, forward) {
+  const bg = $('j-bg');
+  let start = 1;
+  try { start = new DOMMatrix(getComputedStyle(bg).transform).a || 1; } catch {}
+  const from = $('j-from'), to = $('j-to');
+  fillGroup(from, fromSrc);
+  fillGroup(to, toSrc);
+  await decoded(toSrc);
+  bg.style.visibility = 'hidden';
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const T = 1150;
+  await new Promise(resolve => {
+    const t0 = performance.now();
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / T);
+      const e = ease(t);
+      const spread = Math.sin(Math.PI * t) * 0.2;
+      const fade = clamp((t - 0.3) / 0.35);
+      if (forward) { // rush forward: this scene grows past you, the next one arrives from close up
+        drawGroup(from, start * (1 + 0.9 * e), spread, 1);
+        drawGroup(to, 1 + 0.45 * (1 - e), spread, fade);
+      } else { // step back: the previous scene pulls away from you
+        drawGroup(from, start * (1 + 0.1 * e), spread, 1);
+        drawGroup(to, 1 + 0.9 * (1 - e), spread, fade);
+      }
+      if (t < 1) requestAnimationFrame(frame); else resolve();
+    };
+    requestAnimationFrame(frame);
+  });
+  bg.src = toSrc;
+  bg.style.animation = 'none'; void bg.offsetWidth; bg.style.animation = '';
+  bg.style.visibility = '';
+  [from, to].forEach(g => { g.hidden = true; g.innerHTML = ''; });
+}
+
+// The way in, from the map: zoom into the map while leaves rush past, then land in the first scene.
+async function flyIn({ fromSrc, fromRect, origin, toSrc, swap }) {
   const layer = $('whoosh');
   const scene = $('w-scene');
   const leaves = $('w-fol');
@@ -1239,99 +1404,115 @@ async function flyThrough({ fromSrc, fromRect, origin = '50% 60%', toSrc, forwar
   try { await scene.decode(); } catch {}
   const r = fromRect || { left: 0, top: 0, width: innerWidth, height: innerHeight };
   Object.assign(scene.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, transformOrigin: origin });
-
   await Promise.all([
     animate(layer, [{ backgroundColor: 'rgba(27,46,30,0)' }, { backgroundColor: 'rgba(27,46,30,1)' }], 650),
-    animate(scene, forward
-      ? [{ transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }, { transform: 'scale(3.4)', filter: 'blur(5px)', opacity: 0.15 }]
-      : [{ transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }, { transform: 'scale(0.55)', filter: 'blur(5px)', opacity: 0 }], 950),
-    animate(leaves, forward
-      ? [{ transform: 'scale(0.45)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }]
-      : [{ transform: 'scale(3.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1 }], 950),
+    animate(scene, [{ transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }, { transform: 'scale(3.4)', filter: 'blur(5px)', opacity: 0.15 }], 950),
+    animate(leaves, [{ transform: 'scale(0.45)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }], 950),
   ]);
-
   swap();
   Object.assign(scene.style, { left: '0px', top: '0px', width: '100%', height: '100%', transformOrigin: '50% 55%' });
   scene.src = toSrc;
   try { await scene.decode(); } catch {}
-
   await Promise.all([
-    animate(scene, [
-      { transform: forward ? 'scale(1.4)' : 'scale(0.8)', filter: 'blur(8px)', opacity: 0.2 },
-      { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
-    animate(leaves, forward
-      ? [{ transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(3.6)', opacity: 0 }]
-      : [{ transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(0.4)', opacity: 0 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
+    animate(scene, [{ transform: 'scale(1.4)', filter: 'blur(8px)', opacity: 0.2 }, { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
+    animate(leaves, [{ transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(3.6)', opacity: 0 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
   ]);
-  await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 450, 'ease');
-  [layer, scene, leaves].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 250, 'ease');
+  clearAnims(layer, scene, leaves);
   layer.hidden = true;
 }
 
-function scrollToJourney() {
-  window.scrollTo({ top: 0, behavior: 'instant' });
-}
-
-// Enter the forest from the map, at step i.
-async function enterJourney(i, origin) {
+// Enter the forest at step i.
+async function enterJourney(i, origin = '50% 50%') {
   if (flying) return;
-  const swap = () => { showJourney(true); setStep(i); scrollToJourney(); };
-  if (reduceMotion.matches) { swap(); focusStep(); return; }
+  setStep(i);
+  if (reduceMotion.matches) { lockPage(true); focusStep(); return; }
   flying = true;
+  const map = $('map');
+  const rect = map.getBoundingClientRect();
+  const onScreen = !$('overview').hidden && rect.bottom > 0 && rect.top < innerHeight;
+  clearAnims($('j-card'), $('journey'), $('j-bg'));
+  $('j-card').style.opacity = '0';
   try {
-    await flyThrough({ fromSrc: $('map').querySelector('img').currentSrc, fromRect: $('map').getBoundingClientRect(), origin, toSrc: STEPS[i].img, forward: true, swap });
-  } finally { flying = false; }
+    await flyIn({ fromSrc: map.querySelector('img').currentSrc || map.querySelector('img').src, fromRect: onScreen ? rect : null,
+      origin, toSrc: STEPS[i].img, swap: () => lockPage(true) });
+    await cardIn();
+  } finally { flying = false; $('j-card').style.opacity = ''; }
   focusStep();
 }
 
-// Walk to another step on the trail.
+// Walk to another step: the card drops away, the forest rushes past, the next card rises.
 async function goStep(i) {
   if (flying || i === currentStep || i < 0 || i >= STEPS.length) return;
-  const swap = () => { setStep(i); scrollToJourney(); };
-  if (reduceMotion.matches) { swap(); focusStep(); return; }
+  if (reduceMotion.matches) { setStep(i); focusStep(); return; }
   flying = true;
-  const fig = $('journey-scene').getBoundingClientRect();
-  const visible = fig.bottom > 0 && fig.top < innerHeight;
   try {
-    await flyThrough({ fromSrc: STEPS[currentStep].img, fromRect: visible ? fig : null, toSrc: STEPS[i].img, forward: i > currentStep, swap });
+    const fromSrc = STEPS[currentStep].img;
+    await cardOut();
+    const forward = i > currentStep;
+    const walk = blurWalk(fromSrc, STEPS[i].img, forward);
+    setStep(i);
+    await walk;
+    await cardIn();
   } finally { flying = false; }
   focusStep();
 }
 
-// Leave the forest and go back to the map.
-async function exitJourney() {
-  if (flying) return;
-  const swap = () => { showJourney(false); $('map').scrollIntoView({ block: 'center', behavior: 'instant' }); };
-  if (reduceMotion.matches) { swap(); $('start-journey').focus(); return; }
+// Leave the forest, to the map overview or to the summary.
+async function leaveJourney(view) {
+  if (flying || !journeyOpen) return;
+  const place = () => {
+    setView(view);
+    if (view === 'summary') window.scrollTo({ top: 0, behavior: 'instant' });
+    else $('map').scrollIntoView({ block: 'center', behavior: 'instant' });
+  };
+  const focusPage = () => (view === 'summary' ? $('summary-title') : $('start-journey')).focus({ preventScroll: true });
+  if (reduceMotion.matches) { lockPage(false); place(); focusPage(); return; }
   flying = true;
   try {
-    await flyThrough({ fromSrc: STEPS[currentStep].img, toSrc: $('map').querySelector('img').currentSrc, forward: false, swap });
+    await cardOut();
+    place(); // under the journey, so the page is ready when the forest fades away
+    await Promise.all([
+      animate($('journey'), [{ opacity: 1 }, { opacity: 0 }], 650, 'ease-in'),
+      animate($('j-bg'), [{ transform: 'scale(1.03)', filter: 'blur(0px)' }, { transform: 'scale(1.3)', filter: 'blur(10px)' }], 650),
+    ]);
+    lockPage(false);
+    clearAnims($('journey'), $('j-bg'), $('j-card'));
   } finally { flying = false; }
-  $('start-journey').focus({ preventScroll: true });
+  focusPage();
 }
 
-$('start-journey').addEventListener('click', () => {
-  const wp = document.querySelector(`.waypoint[data-step="${state.startStep || 0}"]`);
-  enterJourney(state.startStep || 0, `${parseFloat(wp.style.left)}% ${parseFloat(wp.style.top)}%`);
-});
+const waypointOrigin = i => {
+  const wp = document.querySelector(`.waypoint[data-step="${i}"]`);
+  return `${parseFloat(wp.style.left)}% ${parseFloat(wp.style.top)}%`;
+};
+$('start-journey').addEventListener('click', () => enterJourney(state.startStep || 0, waypointOrigin(state.startStep || 0)));
 document.querySelectorAll('.waypoint').forEach(wp => wp.addEventListener('click', () => {
-  enterJourney(Number(wp.dataset.step), `${parseFloat(wp.style.left)}% ${parseFloat(wp.style.top)}%`);
+  enterJourney(Number(wp.dataset.step), waypointOrigin(wp.dataset.step));
 }));
 document.querySelectorAll('.trail button').forEach(btn => btn.addEventListener('click', () => goStep(Number(btn.dataset.step))));
 $('j-prev').addEventListener('click', () => goStep(currentStep - 1));
-$('j-next').addEventListener('click', () => currentStep < STEPS.length - 1 ? goStep(currentStep + 1) : exitJourney());
-$('to-map').addEventListener('click', exitJourney);
+$('j-next').addEventListener('click', () => currentStep < STEPS.length - 1 ? goStep(currentStep + 1) : leaveJourney('summary'));
+$('to-map').addEventListener('click', () => leaveJourney('overview'));
+$('again').addEventListener('click', () => enterJourney(state.startStep || 0));
+$('sum-map').addEventListener('click', () => { setView('overview'); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && journeyOpen) leaveJourney('overview'); });
 
-// Links like "A coach" jump to another step.
+// Links like "A coach" go to another step, then to a place on it.
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('[data-open]');
   if (!link) return;
   e.preventDefault();
   const i = Number(link.dataset.open);
-  if ($('journey').hidden) await enterJourney(i, '50% 50%'); else await goStep(i);
+  if (journeyOpen) await goStep(i); else await enterJourney(i);
+  if (link.hasAttribute('data-contact')) $('contact-toggle').open = true;
   const anchor = link.getAttribute('href');
   const target = anchor && anchor.length > 1 ? document.querySelector(anchor) : null;
-  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const body = $('j-card-body');
+  // Scroll only the card. scrollIntoView would also shift the fixed journey itself.
+  if (target && body.contains(target)) {
+    body.scrollTo({ top: target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 16, behavior: 'smooth' });
+  }
 });
 
 // ---------- calendar links ----------
