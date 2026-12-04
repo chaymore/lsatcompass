@@ -46,6 +46,7 @@ Reply with ONLY a JSON object, no markdown, in exactly this shape:
 
 Rules:
 - diagnosis: 2-3 short, friendly sentences speaking to the student as "you". The page already shows their percentile and a headline, so do not repeat those. Say honestly whether the target is realistic for the timeline and weekly hours, and name the single most important thing to focus on first.
+- Only use what the profile tells you. If no section breakdown is given, you do not know how they do on Logical Reasoning or Reading Comprehension, or which question types they miss, so never say or suggest that one section is stronger, weaker or steady. If only one section score is given, do not compare the two sections. You may use their stated concern.
 - weeks: one entry per week. Give exactly one task for each of the student's study days, and no tasks on other days. Write the day as Mon, Tue, Wed, Thu, Fri, Sat or Sun. Size each task to fit the weekly hours split across those days. Keep tasks simple, under 15 words, for example "Take a timed LR section, then review every miss in your journal." Schedule a full-length timed practice test every week if they study 10 or more hours a week, otherwise every two weeks, on their last study day of the week, and make the next study day a review of that test.
 - picks: the 4-6 most useful resources for this student, each with a one-sentence reason tied to their profile.`;
 

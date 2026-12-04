@@ -103,8 +103,7 @@ The site follows Caleb's personal design system: forest green, paper and white g
 | `public/img/camp.webp` | Loading screen |
 | `public/img/map.webp` | Results. The 5 numbered waypoint buttons sit on the painted circles; their positions are the `left`/`top` percentages on each `.waypoint` in `index.html`. |
 | `public/img/journey-1.webp` to `journey-5.webp` | The journey. One forest scene per study step, in step order. |
-| `public/img/foliage.webp` | The way in from the map. A transparent frame of leaves that rushes past the screen. |
 
 The illustrations are AI-generated through OpenRouter (FLUX.2 Pro and Gemini 3 Pro Image). If you replace `map.webp`, update the waypoint percentages to match the new image.
 
-The journey is a full-screen view: the step's forest scene fills the screen and the step sits on a tan card over it. Entering from the map plays a zoom with rushing leaves (`flyIn`). Moving between steps plays a zoom motion blur (`blurWalk`), made from several stacked copies of the scene at slightly different zoom levels. After step 5, the visitor lands on a summary of the resources. If the visitor's system asks for reduced motion, the views change with no animation.
+The journey is a full-screen view: the step's forest scene fills the screen and the step sits on a tan card over it. Every move, from the map into the forest and between steps, uses the same transition (`travel` in `index.html`): the current picture zooms and blurs out while the next one comes into focus. After step 5, the visitor lands on a summary page. The finished plan is saved in the browser (`localStorage`), so a return visit opens on the summary; Start over clears it. If the visitor's system asks for reduced motion, the views change with no animation.

@@ -382,15 +382,6 @@
     .empty { padding: 20px; text-align: center; color: var(--ink-muted); border: 1px solid var(--rule); }
 
     /* Chat */
-    .chat { border: 1px solid var(--rule); background: var(--surface-paper); }
-    .messages { display: grid; gap: 12px; padding: 18px; max-height: 420px; overflow-y: auto; }
-    .msg { max-width: 85%; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 15px; line-height: 24px; white-space: pre-wrap; }
-    .msg.assistant { background: var(--surface); border: 1px solid var(--rule); }
-    .msg.user { justify-self: end; background: var(--forest); color: var(--on-forest); }
-    .msg.pending { color: var(--ink-muted); }
-    .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--rule); background: var(--surface); }
-    .chat-form input { flex: 1; min-width: 0; }
-    .chat-form .btn { padding: 10px 18px; }
 
     .headline { margin-top: 32px; font-size: 32px; line-height: 38px; }
     .headline-sub { margin-top: 10px; font-size: 17px; line-height: 28px; color: var(--ink); max-width: 60ch; }
@@ -436,11 +427,10 @@
     .journey-nav { display: flex; justify-content: space-between; gap: 12px; }
     html.journey-open { overflow: hidden; }
     .journey { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: var(--forest-deep); }
-    .j-stage, .j-group { position: absolute; inset: 0; overflow: hidden; }
+    .j-stage { position: absolute; inset: 0; overflow: hidden; }
     .j-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; }
     .j-bg { animation: drift 30s ease-in-out infinite alternate; }
     @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07); } }
-    .j-group img { will-change: transform; }
     .j-top { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 24px; padding: 20px max(16px, calc(50% - 520px)) 48px; background: linear-gradient(rgba(27, 46, 30, 0.85), rgba(27, 46, 30, 0)); }
     .j-close { padding: 7px 14px; background: rgba(27, 46, 30, 0.35); border: 1px solid rgba(246, 243, 234, 0.7); border-radius: var(--radius-sm); color: var(--surface-paper); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
     .j-close:hover { background: rgba(246, 243, 234, 0.18); }
@@ -449,7 +439,7 @@
     .j-top .trail-dot { background: var(--surface-paper); text-shadow: none; }
     .j-top .trail .done .trail-dot { background: var(--forest-soft); }
     .j-top .trail [aria-current=step] .trail-dot { background: var(--forest); }
-    .j-card { --tan: #F1E9D6; position: absolute; left: 0; right: 0; top: clamp(128px, 22vh, 220px); bottom: 24px; width: min(760px, calc(100% - 32px)); margin: 0 auto; display: flex; flex-direction: column; background: var(--tan); border-top: 3px solid var(--gold); border-radius: var(--radius-sm); box-shadow: 0 30px 80px rgba(10, 20, 12, 0.5); }
+    .j-card { --tan: #F1E9D6; position: absolute; left: 0; right: 0; top: clamp(128px, 22vh, 220px); bottom: 24px; width: min(760px, calc(100% - 32px)); margin: 0 auto; display: flex; flex-direction: column; background: var(--tan); border-radius: var(--radius-sm); box-shadow: 0 30px 80px rgba(10, 20, 12, 0.5); }
     .j-card-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 32px 40px 32px; }
     .j-card .step-panel { margin-top: 0; }
     .j-card .journey-nav { padding: 16px 40px; border-top: 1px solid rgba(86, 98, 79, 0.3); }
@@ -463,6 +453,8 @@
     .summary-list p { margin-top: 8px; color: var(--ink-muted); }
     .summary-list .links { margin-top: 10px; }
     .summary-list h3 .price { font-family: var(--sans); font-size: 14px; }
+    .tips { margin-top: 32px; }
+    .tips h3 { margin: 0 0 12px; font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 30px; color: var(--ink); }
     .summary-coach { margin-top: 32px; padding: 24px; background: var(--forest-soft); border-top: 2px solid var(--forest); }
     .summary-coach .btn { margin-top: 14px; }
     .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
@@ -727,7 +719,7 @@
           <button type="button" data-day="Sat" aria-pressed="false">Sat</button>
           <button type="button" data-day="Sun" aria-pressed="false">Sun</button>
         </div>
-        <p class="hint">Your plan puts one task on each of these days.</p>
+        <p class="hint">Your plan will include a study session on each day you select.</p>
       </div>
       <div class="field">
         <label for="concern">What is difficult for you? <span class="optional">(optional)</span></label>
@@ -797,15 +789,14 @@
 
     <div id="summary" hidden>
       <div class="section">
-        <span class="label-caps">Your path, at a glance</span>
-        <h2 class="headline" id="summary-title" tabindex="-1">You've walked the whole path.</h2>
-        <p class="headline-sub">Here is everything you need, in one list. Come back to it whenever you need it.</p>
+        <h2 class="headline" id="summary-title" tabindex="-1">Great job! You've got a plan.</h2>
+        <p class="headline-sub">Here is a summary of everything you learned, plus some extra tips below.</p>
         <ol class="summary-list">
           <li>
             <div>
               <span class="label-caps">Practice questions</span>
               <h3 class="option-top"><span>LawHub Advantage</span><span class="price">$124/year</span></h3>
-              <p>Required. Every official PrepTest, in the real test format. Free with an LSAC fee waiver.</p>
+              <p>Grind these tests. Free with an LSAC fee waiver.</p>
               <p class="links"><a href="https://www.lawhub.org/prepare-for-the-lsat/prepare-with-lawhub" target="_blank" rel="noopener">Get LawHub Advantage</a></p>
               <p class="note">Optional, on top of it: <a href="https://lsatdemon.com/" target="_blank" rel="noopener">LSAT Demon</a> (from $95/mo) or <a href="https://7sage.com/self-study/pricing" target="_blank" rel="noopener">7Sage</a> (from $69/mo).</p>
             </div>
@@ -815,26 +806,35 @@
               <span class="label-caps">Reasoning help</span>
               <h3>Find where your thinking went wrong</h3>
               <p>Paste a missed question into an AI model and ask where your reasoning went off. LSAT Demon and 7Sage also explain every official question.</p>
-              <p class="links"><a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a><a href="#chat-form" data-open="3">Ask the tutor here</a></p>
+              <p class="links"><a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></p>
             </div>
           </li>
           <li>
             <div>
               <span class="label-caps">Wrong answer journal</span>
               <h3>Write down every miss</h3>
-              <p>Log each question you miss or guess on, then redo it a week later without your notes.</p>
+              <p>Log each question you miss or guess on.</p>
               <p class="links"><a href="/templates/lsat-wrong-answer-journal.xlsx" download>Spreadsheet template</a><a href="/templates/lsat-wrong-answer-journal.docx" download>Document template</a></p>
             </div>
           </li>
           <li>
             <div>
               <span class="label-caps">Schedule</span>
-              <h3>Study a little, most days</h3>
-              <p id="sum-schedule">Follow your week-by-week plan, and take a full timed practice test every week or two.</p>
+              <h3>Study consistently</h3>
+              <p>Study an hour each day that you selected, and then take full-timed practice tests every week or two starting about 3 months before your scheduled test.</p>
               <p class="links"><a href="#out-weeks" data-open="4">See your week-by-week plan</a></p>
             </div>
           </li>
         </ol>
+        <div class="tips">
+          <h3>Other tips from Caleb</h3>
+          <ul class="checklist">
+            <li>Fast from short-form media the month leading up to your scheduled test.</li>
+            <li>Read hard literature while practicing. I credit my 180 to Anna Karenina.</li>
+            <li>Don't get discouraged when you feel like you've plateaued. Take a break for a week, then just keep going.</li>
+            <li>Try to go into your live test as relaxed as possible. Lots of sleep, good nutrition, and remember that you can always take it again.</li>
+          </ul>
+        </div>
         <div class="coach-card summary-coach">
           <img src="/caleb.jpg" alt="" width="64" height="64" />
           <div>
@@ -846,6 +846,7 @@
         <div class="summary-actions">
           <button class="btn secondary" type="button" id="again">Walk the path again</button>
           <button class="link-btn" type="button" id="sum-map">Back to the map</button>
+          <button class="link-btn" type="button" id="sum-restart">Start over from the beginning</button>
         </div>
       </div>
     </div>
@@ -855,8 +856,6 @@
 <div class="journey" id="journey" hidden role="dialog" aria-modal="true" aria-label="Your path to a higher score">
   <div class="j-stage" aria-hidden="true">
     <img class="j-bg" id="j-bg" src="/img/journey-1.webp" alt="" />
-    <div class="j-group" id="j-from" hidden></div>
-    <div class="j-group" id="j-to" hidden></div>
   </div>
   <div class="j-top">
     <button class="j-close" type="button" id="to-map">← Map</button>
@@ -897,9 +896,9 @@
               <h3 class="panel-title">Step 2: Start practicing questions</h3>
               <p class="panel-sub">Official questions from past LSATs are what you'll practice with.</p>
               <div class="must">
-                <span class="label-caps">Required · My top pick</span>
+                <span class="label-caps">Required</span>
                 <span class="option-top"><strong>LawHub Advantage</strong><span class="price">$124/year</span></span>
-                <p>LSAC's library of every official PrepTest, in the real digital test format. You need it no matter what: LSAT Demon and 7Sage also require it. It's free with an LSAC fee waiver.</p>
+                <p>This is LSAC's library of every official practice test in the exact format of the real LSAT. You'll have to buy this. It might be the only thing you have to buy! I was able to get a 180 just by practicing these questions.</p>
                 <p class="links"><a href="https://www.lawhub.org/prepare-for-the-lsat/prepare-with-lawhub" target="_blank" rel="noopener">Get LawHub Advantage</a><a href="https://www.lsac.org/lsat/register-lsat/lsat-cas-fees/fee-waiver" target="_blank" rel="noopener">See if you qualify for a fee waiver</a></p>
               </div>
               <h3>Optional: add one on top of LawHub Advantage</h3>
@@ -914,7 +913,7 @@
       <div class="step-panel" id="step-journal" hidden>
             <div class="step-body">
               <h3 class="panel-title">Step 3: Keep a wrong answer journal</h3>
-              <p class="panel-sub">Write down every miss, so the same mistakes stop coming back.</p>
+              <p class="panel-sub">Wrong answer journals are essential for making progress with the LSAT. This is how you identify where your reasoning is off and then correct it.</p>
               <p>For every question you miss, or guess on, write down:</p>
               <ul class="checklist">
                 <li>The question: the test, section and number, or a screenshot</li>
@@ -926,11 +925,11 @@
               <div class="journal-options">
                 <a class="journal-option" href="/templates/lsat-wrong-answer-journal.xlsx" download>
                   <strong>Spreadsheet</strong>
-                  <span>One row per question. Easy to sort and filter. Opens in Google Sheets, Excel or Numbers.</span>
+                  <span>Great if you like spreadsheets. Open in Google Sheets, Excel, or an AI tool.</span>
                 </a>
                 <a class="journal-option" href="/templates/lsat-wrong-answer-journal.docx" download>
                   <strong>Document</strong>
-                  <span>One box per question, with room to paste the question. Opens in Google Docs, Word or Pages.</span>
+                  <span>Another great option for your journal. You can use Google Docs, Word, or also put it in an AI tool.</span>
                 </a>
               </div>
             </div>
@@ -938,7 +937,7 @@
       <div class="step-panel" id="step-reasoning" hidden>
             <div class="step-body">
               <h3 class="panel-title">Step 4: Correct your reasoning</h3>
-              <p class="panel-sub">For every miss, find out exactly where your thinking went off.</p>
+              <p class="panel-sub">Once you've recorded your missed questions in your wrong answer journal, you have to learn the correct reasoning. You can do this through online courses, with AI, or with a coach.</p>
               <h3>Use the explanations</h3>
               <p>7Sage and LSAT Demon explain every official question, step by step.</p>
 
@@ -948,16 +947,7 @@
                 <a href="https://claude.ai/" target="_blank" rel="noopener" class="ai-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</a>
                 <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="ai-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f0e0c" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>ChatGPT</a>
               </div>
-              <p>Today's top AI models score at or near a perfect 180 on the LSAT (<a href="https://arxiv.org/abs/2604.10034" target="_blank" rel="noopener">see the study</a>), so they can teach you the reasoning. Paste in the question, the answer you picked and why, and ask where your thinking went wrong.</p>
-              <p>Or ask right here:</p>
-              <div class="chat">
-                <div class="messages" id="messages" aria-live="polite"></div>
-                <form class="chat-form" id="chat-form">
-                  <input type="text" id="chat-input" placeholder="Example: I picked B on a flaw question. Why is D right?" aria-label="Your question" maxlength="800" autocomplete="off" />
-                  <button class="btn" type="submit">Send</button>
-                </form>
-              </div>
-
+              <p>AI is now good enough to get a 180 on the LSAT every time. This is the cheapest, and increasingly the most effective way to get coaching (though the rest of the LSAT coaching business doesn't want you to know that). Just throw screenshots of any missed questions into your favorite AI tool. Or you can use the browser extensions.</p>
               <div class="coach-card" id="coach">
                 <img src="/caleb.jpg" alt="" width="56" height="56" />
                 <div>
@@ -999,8 +989,8 @@
       <div class="step-panel" id="step-schedule" hidden>
             <div class="step-body">
               <h3 class="panel-title">Step 5: Keep a consistent schedule</h3>
-              <p class="panel-sub">A little most days beats a big cram once a week.</p>
-              <p>Here's your week-by-week plan, built around the days you picked. Every week or two, take a full practice test with the timer on, in a quiet place, like the real thing.</p>
+              <p class="panel-sub">If you take away but one thing from this journey, let it be this. The LSAT requires a strong mind, and you have to train your mind just like you would your body in the gym. Consistency consistency consistency.</p>
+              <p>This is a broad outline you can use to study, with a link to directly add it into your calendar below.</p>
               <div class="weeks" id="out-weeks"></div>
               <div id="calendar-box" class="calendar-box" hidden>
                 <h3>Add it to your calendar</h3>
@@ -1024,8 +1014,8 @@
 </div>
 
 <div class="whoosh" id="whoosh" hidden aria-hidden="true">
-  <img id="w-scene" alt="" />
-  <img id="w-fol" src="/img/foliage.webp" alt="" />
+  <img id="w-from" alt="" />
+  <img id="w-to" alt="" />
 </div>
 
 <footer class="site-foot" id="site-foot">
@@ -1065,7 +1055,6 @@ const state = {
   hours: null,
   days: [],
   concern: '',
-  chatHistory: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -1096,7 +1085,7 @@ function show(id) {
 }
 
 document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => show(btn.dataset.go)));
-$('restart').addEventListener('click', () => location.reload());
+$('restart').addEventListener('click', startOver);
 
 // ---------- score ----------
 
@@ -1181,6 +1170,7 @@ async function buildPlan() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'We could not make your plan. Try again.');
     renderResults(data);
+    savePlan(data, false);
     show('step-results');
   } catch (err) {
     console.error(err);
@@ -1256,19 +1246,12 @@ function renderResults(data) {
     : '<p class="empty">We couldn\'t build your weekly plan this time. Go back and try again.</p>';
 
   state.weeks = weeks;
-  const hoursBtn = $('hours').querySelector('[aria-pressed=true]');
-  const dayList = (state.days || []).join(', ');
-  $('sum-schedule').textContent = `Study ${hoursBtn ? `${hoursBtn.textContent} hours a week` : 'most days'}${dayList ? `, on ${dayList}` : ''}. Follow your week-by-week plan, and take a full timed practice test every week or two.`;
   calendarLink = null;
   $('calendar-box').hidden = !weeks.some(w => (w.tasks || []).length);
   $('calendar-start').textContent = planStart().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   if (state.scaledScore) $('c-score').value = state.scaledScore;
 
-  const opener = gap > 0
-    ? `Hey! Paste in a question you missed, with the answer you picked, and I'll show you where the reasoning went off. You can also ask about your plan.`
-    : `Hey! Paste in a question you missed, with the answer you picked, and I'll show you where the reasoning went off. I can also help with timing or test day.`;
-  addMessage('assistant', opener);
 }
 
 // ---------- percentiles ----------
@@ -1347,86 +1330,51 @@ const cardOut = () => { clearAnims($('j-card'));
 const cardIn = () => { clearAnims($('j-card'));
   return animate($('j-card'), [{ opacity: 0, transform: 'translateY(56px) scale(0.97)' }, { opacity: 1, transform: 'none' }], 560, 'cubic-bezier(.2,.9,.3,1.12)'); };
 
-// Motion blur. Each scene is drawn several times, each copy zoomed a little more,
-// and the copies are averaged (copy k has opacity 1/(k+1)). The wider the spread, the stronger the blur.
-const GHOSTS = 8;
-function fillGroup(group, src) {
-  group.innerHTML = Array.from({ length: GHOSTS }, (_, k) => `<img src="${src}" alt="" style="opacity:${1 / (k + 1)}">`).join('');
-  group.hidden = false;
-}
-function drawGroup(group, scale, spread, opacity) {
-  group.style.opacity = opacity;
-  [...group.children].forEach((img, k) => { img.style.transform = `scale(${scale * (1 + spread * k / (GHOSTS - 1))})`; });
-}
-async function blurWalk(fromSrc, toSrc, forward) {
-  const bg = $('j-bg');
-  let start = 1;
-  try { start = new DOMMatrix(getComputedStyle(bg).transform).a || 1; } catch {}
-  const from = $('j-from'), to = $('j-to');
-  fillGroup(from, fromSrc);
-  fillGroup(to, toSrc);
-  await decoded(toSrc);
-  bg.style.visibility = 'hidden';
-  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const clamp = v => Math.max(0, Math.min(1, v));
-  const T = 1150;
-  await new Promise(resolve => {
-    const t0 = performance.now();
-    const frame = now => {
-      const t = Math.min(1, (now - t0) / T);
-      const e = ease(t);
-      const spread = Math.sin(Math.PI * t) * 0.2;
-      const fade = clamp((t - 0.3) / 0.35);
-      if (forward) { // rush forward: this scene grows past you, the next one arrives from close up
-        drawGroup(from, start * (1 + 0.9 * e), spread, 1);
-        drawGroup(to, 1 + 0.45 * (1 - e), spread, fade);
-      } else { // step back: the previous scene pulls away from you
-        drawGroup(from, start * (1 + 0.1 * e), spread, 1);
-        drawGroup(to, 1 + 0.9 * (1 - e), spread, fade);
-      }
-      if (t < 1) requestAnimationFrame(frame); else resolve();
-    };
-    requestAnimationFrame(frame);
-  });
-  bg.src = toSrc;
-  bg.style.animation = 'none'; void bg.offsetWidth; bg.style.animation = '';
-  bg.style.visibility = '';
-  [from, to].forEach(g => { g.hidden = true; g.innerHTML = ''; });
-}
-
-// The way in, from the map: zoom into the map while leaves rush past, then land in the first scene.
-async function flyIn({ fromSrc, fromRect, origin, toSrc, swap }) {
+// The move between scenes, the same every time: the current picture zooms toward you and
+// blurs out, while the next one comes into focus. Only blur, scale and opacity change,
+// on two images, so the motion stays smooth with no flicker.
+const scaleOf = el => { try { return new DOMMatrix(getComputedStyle(el).transform).a || 1; } catch { return 1; } };
+async function travel({ fromSrc, fromRect = null, fromScale = 1, origin = '50% 55%', toSrc, forward = true, midway }) {
   const layer = $('whoosh');
-  const scene = $('w-scene');
-  const leaves = $('w-fol');
-  layer.hidden = false;
-  scene.src = fromSrc;
-  try { await scene.decode(); } catch {}
+  const a = $('w-from');
+  const b = $('w-to');
+  a.src = fromSrc;
+  b.src = toSrc;
+  await Promise.all([a.decode().catch(() => {}), b.decode().catch(() => {})]);
   const r = fromRect || { left: 0, top: 0, width: innerWidth, height: innerHeight };
-  Object.assign(scene.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, transformOrigin: origin });
+  Object.assign(a.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, transformOrigin: origin });
+  b.style.opacity = '0';
+  layer.hidden = false;
+  const D = 1400;
+  const ease = 'cubic-bezier(.45,0,.25,1)';
+  const grow = fromRect ? 3 : forward ? 1.7 : 1.1;
+  const opts = { duration: D, easing: ease, fill: 'forwards' };
+  const timer = new Promise(res => setTimeout(() => { midway(); res(); }, D * 0.4));
   await Promise.all([
-    animate(layer, [{ backgroundColor: 'rgba(27,46,30,0)' }, { backgroundColor: 'rgba(27,46,30,1)' }], 650),
-    animate(scene, [{ transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }, { transform: 'scale(3.4)', filter: 'blur(5px)', opacity: 0.15 }], 950),
-    animate(leaves, [{ transform: 'scale(0.45)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }], 950),
+    layer.animate([{ backgroundColor: 'rgba(27,46,30,0)' }, { backgroundColor: 'rgba(27,46,30,1)', offset: 0.3 }, { backgroundColor: 'rgba(27,46,30,1)' }], opts).finished,
+    a.animate([
+      { transform: `scale(${fromScale})`, filter: 'blur(0px)', opacity: 1 },
+      { transform: `scale(${fromScale * grow})`, filter: 'blur(14px)', opacity: 0 }], opts).finished,
+    b.animate([
+      { transform: forward ? 'scale(1.3)' : 'scale(1.6)', filter: 'blur(14px)', opacity: 0 },
+      { opacity: 0, offset: 0.2 },
+      { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }], opts).finished,
+    timer,
   ]);
-  swap();
-  Object.assign(scene.style, { left: '0px', top: '0px', width: '100%', height: '100%', transformOrigin: '50% 55%' });
-  scene.src = toSrc;
-  try { await scene.decode(); } catch {}
-  await Promise.all([
-    animate(scene, [{ transform: 'scale(1.4)', filter: 'blur(8px)', opacity: 0.2 }, { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
-    animate(leaves, [{ transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(3.6)', opacity: 0 }], 950, 'cubic-bezier(.2,.7,.3,1)'),
-  ]);
-  await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 250, 'ease');
-  clearAnims(layer, scene, leaves);
+  await animate(layer, [{ opacity: 1 }, { opacity: 0 }], 300, 'ease');
+  clearAnims(layer, a, b);
   layer.hidden = true;
 }
 
-// Enter the forest at step i.
+function restartDrift() {
+  const bg = $('j-bg');
+  bg.style.animation = 'none'; void bg.offsetWidth; bg.style.animation = '';
+}
+
+// Enter the forest at step i, from the map when it is on screen.
 async function enterJourney(i, origin = '50% 50%') {
   if (flying) return;
-  setStep(i);
-  if (reduceMotion.matches) { lockPage(true); focusStep(); return; }
+  if (reduceMotion.matches) { setStep(i); lockPage(true); focusStep(); return; }
   flying = true;
   const map = $('map');
   const rect = map.getBoundingClientRect();
@@ -1434,25 +1382,27 @@ async function enterJourney(i, origin = '50% 50%') {
   clearAnims($('j-card'), $('journey'), $('j-bg'));
   $('j-card').style.opacity = '0';
   try {
-    await flyIn({ fromSrc: map.querySelector('img').currentSrc || map.querySelector('img').src, fromRect: onScreen ? rect : null,
-      origin, toSrc: STEPS[i].img, swap: () => lockPage(true) });
+    await travel({
+      fromSrc: map.querySelector('img').currentSrc || map.querySelector('img').src,
+      fromRect: onScreen ? rect : null, origin, toSrc: STEPS[i].img, forward: true,
+      midway: () => { setStep(i); lockPage(true); restartDrift(); },
+    });
     await cardIn();
   } finally { flying = false; $('j-card').style.opacity = ''; }
   focusStep();
 }
 
-// Walk to another step: the card drops away, the forest rushes past, the next card rises.
+// Walk to another step: the card drops away, the forest moves, the next card rises.
 async function goStep(i) {
   if (flying || i === currentStep || i < 0 || i >= STEPS.length) return;
   if (reduceMotion.matches) { setStep(i); focusStep(); return; }
   flying = true;
   try {
-    const fromSrc = STEPS[currentStep].img;
     await cardOut();
-    const forward = i > currentStep;
-    const walk = blurWalk(fromSrc, STEPS[i].img, forward);
-    setStep(i);
-    await walk;
+    await travel({
+      fromSrc: STEPS[currentStep].img, fromScale: scaleOf($('j-bg')), toSrc: STEPS[i].img, forward: i > currentStep,
+      midway: () => { setStep(i); restartDrift(); },
+    });
     await cardIn();
   } finally { flying = false; }
   focusStep();
@@ -1467,7 +1417,7 @@ async function leaveJourney(view) {
     else $('map').scrollIntoView({ block: 'center', behavior: 'instant' });
   };
   const focusPage = () => (view === 'summary' ? $('summary-title') : $('start-journey')).focus({ preventScroll: true });
-  if (reduceMotion.matches) { lockPage(false); place(); focusPage(); return; }
+  if (reduceMotion.matches) { lockPage(false); place(); if (view === 'summary') markDone(); focusPage(); return; }
   flying = true;
   try {
     await cardOut();
@@ -1479,6 +1429,7 @@ async function leaveJourney(view) {
     lockPage(false);
     clearAnims($('journey'), $('j-bg'), $('j-card'));
   } finally { flying = false; }
+  if (view === 'summary') markDone();
   focusPage();
 }
 
@@ -1495,6 +1446,7 @@ $('j-prev').addEventListener('click', () => goStep(currentStep - 1));
 $('j-next').addEventListener('click', () => currentStep < STEPS.length - 1 ? goStep(currentStep + 1) : leaveJourney('summary'));
 $('to-map').addEventListener('click', () => leaveJourney('overview'));
 $('again').addEventListener('click', () => enterJourney(state.startStep || 0));
+$('sum-restart').addEventListener('click', startOver);
 $('sum-map').addEventListener('click', () => { setView('overview'); $('map').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && journeyOpen) leaveJourney('overview'); });
 
@@ -1612,45 +1564,44 @@ $('contact-form').addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- chat ----------
+// ---------- saved plan ----------
+// After someone finishes the journey once, the tool opens on their summary next time.
+const SAVE_KEY = 'lsat-compass-plan';
+const SAVED_FIELDS = ['scaledScore', 'lr1', 'lr2', 'lrScore', 'rcScore', 'targetScore', 'timeline', 'hours', 'days', 'concern'];
 
-function addMessage(role, text) {
-  const div = document.createElement('div');
-  div.className = `msg ${role}`;
-  div.textContent = text;
-  $('messages').appendChild(div);
-  $('messages').scrollTop = $('messages').scrollHeight;
-  if (role === 'user' || role === 'assistant') state.chatHistory.push({ role, content: text });
-  return div;
+function savePlan(data, done) {
+  try {
+    const kept = Object.fromEntries(SAVED_FIELDS.filter(k => k in state).map(k => [k, state[k]]));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, state: kept, data, done }));
+  } catch {}
 }
 
-$('chat-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const input = $('chat-input');
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-  const history = state.chatHistory.slice(-8);
-  addMessage('user', text);
-  const pending = document.createElement('div');
-  pending.className = 'msg assistant pending';
-  pending.textContent = 'Writing an answer…';
-  $('messages').appendChild(pending);
-
+function markDone() {
   try {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history, profile: profilePayload() }),
-    });
-    const data = await res.json().catch(() => ({}));
-    pending.remove();
-    addMessage('assistant', data.text || data.error || 'Something went wrong. Ask again.');
-  } catch {
-    pending.remove();
-    addMessage('assistant', 'We could not connect. Try again in 1 minute.');
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (saved) { saved.done = true; localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }
+  } catch {}
+}
+
+function startOver() {
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  location.href = location.pathname;
+}
+
+(function restorePlan() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch {}
+  if (!saved || !saved.done || !saved.data) return;
+  try {
+    Object.assign(state, saved.state);
+    renderResults(saved.data);
+    show('step-results');
+    setView('summary');
+  } catch (err) {
+    console.error(err);
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
   }
-});
+})();
 </script>
 </body>
 </html>
