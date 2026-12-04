@@ -1,6 +1,6 @@
 # LSAT Compass
 
-A free LSAT study-plan generator. A student enters a practice score, a target and a schedule, and gets an honest diagnosis, a week-by-week plan, hand-picked resources and a follow-up tutor chat.
+A free LSAT study-plan generator. A student enters a practice score, a target and a schedule, and gets an honest diagnosis, a week-by-week plan and hand-picked resources.
 
 ## How it works
 
@@ -10,9 +10,16 @@ Browser (public/index.html)
    ▼
 Cloudflare Worker (src/index.ts)
    1. Pinecone: find the ~15 resources that best match this student   (retrieval)
-   2. OpenRouter → Gemini: write the plan using only those resources   (generation)
-   3. Check the AI's JSON and return diagnosis + weeks + picks
+   2. OpenRouter → Gemini: write the diagnosis using only those resources   (generation)
+   3. Check the AI's JSON, build the weekly plan, return diagnosis + weeks + picks
 ```
+
+The weekly plan is not written by the AI. `src/plan.ts` builds it from fixed rules, so every plan follows Caleb's method the same way:
+
+- Below 155, the plan starts with one study day for each LR and RC question type.
+- Then each study day is one timed section, alternating LR and RC, followed by a review and the wrong answer journal.
+- In the last 2 months before the test, the last study day of each week is a full timed practice test.
+- The plan runs until the test, about 4 weeks a month. Task text is short, because it becomes the calendar event title.
 
 This pattern is called **RAG** (retrieval-augmented generation): look things up first, then let the AI write with those facts in front of it, so it recommends real, current resources instead of guessing.
 

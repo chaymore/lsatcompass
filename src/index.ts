@@ -14,7 +14,8 @@ import { WEEK_DAYS, buildIcs, loadCalendar, saveCalendar, validStart } from './c
 import { deliverContact } from './contact.ts';
 import { complete, parseJsonObject } from './openrouter.ts';
 import { searchResources } from './pinecone.ts';
-import { CHAT_SYSTEM, PLAN_SYSTEM, chatContext, planPrompt, planWeeks, retrievalQuery } from './prompts.ts';
+import { CHAT_SYSTEM, PLAN_SYSTEM, chatContext, planPrompt, retrievalQuery } from './prompts.ts';
+import { buildWeeks } from './plan.ts';
 import type { ChatMessage, Env, Pick, Profile, Resource, StudyWeek } from './types.ts';
 
 const catalog = catalogFile.resources as Resource[];
@@ -59,11 +60,11 @@ async function plan(request: Request, env: Env): Promise<Response> {
     json: true,
   });
 
-  const parsed = parseJsonObject(raw) as { diagnosis?: unknown; weeks?: unknown; picks?: unknown };
+  const parsed = parseJsonObject(raw) as { diagnosis?: unknown; picks?: unknown };
   const allowedIds = new Set(resources.map((r) => r.id));
   return json({
     diagnosis: noDashes(cleanText(parsed.diagnosis, 2500)),
-    weeks: cleanWeeks(parsed.weeks, planWeeks(profile), profile.days),
+    weeks: buildWeeks(profile),
     picks: cleanPicks(parsed.picks, allowedIds),
   });
 }
@@ -95,7 +96,7 @@ async function createCalendar(request: Request, env: Env, url: URL): Promise<Res
   const body = await readJson(request);
   const start = validStart(body.start);
   if (!start) throw new BadRequest('That start date does not work. Reload the page and try again.');
-  const weeks = cleanWeeks(body.weeks, 8, WEEK_DAYS);
+  const weeks = cleanWeeks(body.weeks, 40, WEEK_DAYS);
   if (!weeks.some((w) => w.tasks.length)) throw new BadRequest('Your plan has no tasks to add.');
   const id = await saveCalendar(env, { start, weeks });
   return json({ id, url: `${url.origin}/api/calendar/${id}.ics` });
@@ -229,7 +230,7 @@ function cleanHistory(value: unknown): ChatMessage[] {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }));
 }
 
-// ---------- output checks (never trust the model's JSON blindly) ----------
+// ---------- output checks (never trust the model's JSON, or the browser's, blindly) ----------
 
 function cleanWeeks(value: unknown, maxWeeks: number, studyDays: string[]): StudyWeek[] {
   if (!Array.isArray(value)) return [];

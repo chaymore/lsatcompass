@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import worker, { keywordSearch, noDashes, normalizeDay, validateProfile } from '../src/index.ts';
 import catalogFile from '../data/resources.json' with { type: 'json' };
 import { validStart } from '../src/calendar.ts';
+import { QUESTION_TYPES, buildWeeks } from '../src/plan.ts';
 
 const catalog = catalogFile.resources;
 const byId = (id: string) => catalog.find((r) => r.id === id)!;
@@ -125,11 +126,11 @@ test('plan: retrieves from Pinecone and grounds the AI in those resources', asyn
   assert.deepEqual(ai.body.models, ['google/gemini-3.5-flash-lite', 'google/gemini-2.5-flash-lite']);
   const prompt = ai.body.messages[1].content;
   assert.match(prompt, /LawHub \(free account\)/, 'retrieved resources are in the prompt');
-  assert.match(prompt, /12-week|8-week/);
+  assert.match(prompt, /12-week schedule/);
 
   assert.match(data.diagnosis, /165/);
-  assert.equal(data.weeks.length, 8, 'capped at 8 weeks');
-  assert.equal(data.weeks[0].tasks.length, 1, 'empty tasks removed');
+  assert.equal(data.weeks.length, 12, 'the plan runs until the test: 3 months');
+  assert.equal(data.weeks[0].tasks.length, 3, 'one task on each study day');
   assert.deepEqual(data.picks.map((p: any) => p.resource.id), ['lawhub-free', 'strategy-timing'], 'invented, unretrieved and duplicate picks removed');
   assert.equal(data.picks[0].resource.url, byId('lawhub-free').url, 'links come from our library, not the model');
 });
@@ -204,22 +205,41 @@ test('study days are checked and normalized', () => {
   assert.equal(normalizeDay(3), '');
 });
 
-test('plan: tasks land only on study days, in weekday order', async () => {
-  const reply = JSON.stringify({
-    diagnosis: 'ok',
-    weeks: [{ week: 1, title: 'A', focus: 'B', tasks: [
-      { day: 'Saturday', task: 'Take PrepTest 141 with the timer on' },
-      { day: 'Tue', task: 'Not a study day' },
-      { day: 'Mon', task: 'Learn assumption questions' },
-    ] }],
-    picks: [],
-  });
+test('plan: the schedule comes from fixed rules, not the AI', async () => {
+  const reply = JSON.stringify({ diagnosis: 'ok', weeks: [{ week: 1, title: 'A', focus: 'B', tasks: [{ day: 'Tue', task: 'Invented' }] }], picks: [] });
   const calls = fakeFetch({ modelReply: reply });
   const { status, data } = await post('/api/plan', { profile });
   assert.equal(status, 200);
-  assert.deepEqual(data.weeks[0].tasks.map((t: any) => t.day), ['Mon', 'Sat']);
+  assert.ok(data.weeks.every((w: any) => w.tasks.every((t: any) => ['Mon', 'Wed', 'Sat'].includes(t.day))), 'only study days');
+  assert.ok(!JSON.stringify(data.weeks).includes('Invented'), 'the AI cannot write the schedule');
   const prompt = calls.find((c) => c.url.includes('openrouter'))!.body.messages[1].content;
   assert.match(prompt, /Study days: Mon, Wed, Sat \(3 days a week, about 5 hours each\)/);
+});
+
+test('plan rules: question types first below 155, then alternating sections', () => {
+  const weeks = buildWeeks({ scaledScore: 150, timeline: 6, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] });
+  const tasks = weeks.flatMap((w) => w.tasks.map((t) => t.task));
+  QUESTION_TYPES.forEach((type, i) => assert.equal(tasks[i], `Learn and drill ${type}`));
+  assert.equal(weeks[0].title, 'Learn the question types');
+  const after = tasks.slice(QUESTION_TYPES.length, QUESTION_TYPES.length + 4);
+  assert.deepEqual(after, ['Timed LR section, then review and journal', 'Timed RC section, then review and journal',
+    'Timed LR section, then review and journal', 'Timed RC section, then review and journal']);
+});
+
+test('plan rules: 155 and up skips the question types', () => {
+  const weeks = buildWeeks({ scaledScore: 155, timeline: 3, days: ['Mon', 'Wed', 'Sat'] });
+  assert.ok(weeks.every((w) => w.tasks.every((t) => !t.task.startsWith('Learn'))));
+  assert.equal(weeks[0].tasks[0].task, 'Timed LR section, then review and journal');
+});
+
+test('plan rules: full tests on the last study day, only in the last 2 months', () => {
+  const weeks = buildWeeks({ scaledScore: 165, timeline: 4, days: ['Tue', 'Thu', 'Sat'] });
+  assert.equal(weeks.length, 16);
+  weeks.forEach((w) => {
+    const sat = w.tasks.find((t) => t.day === 'Sat')!.task;
+    assert.equal(sat.startsWith('Full timed practice test'), w.week > 8, `week ${w.week}`);
+  });
+  assert.ok(weeks.flatMap((w) => w.tasks).every((t) => t.task.length <= 60), 'calendar titles stay short');
 });
 
 function nextMonday(): string {
@@ -303,13 +323,13 @@ test('contact: still succeeds when email fails, and ignores bots', async () => {
   assert.equal(bad.status, 400);
 });
 
-test('plan prompt: foundation first below 160, practice focus at 160+', async () => {
-  for (const [score, pattern] of [[150, /still building the reasoning foundation/], [165, /already has the foundation/]] as const) {
+test('plan prompt: the AI is told the schedule it is writing about', async () => {
+  for (const [score, learns] of [[150, true], [165, false]] as const) {
     const calls = fakeFetch({ modelReply: planReply });
     await post('/api/plan', { profile: { ...profile, scaledScore: score, targetScore: 172 } });
     const prompt = calls.find((c) => c.url.includes('openrouter'))!.body.messages[1].content;
-    assert.match(prompt, pattern);
-    assert.match(calls.find((c) => c.url.includes('openrouter'))!.body.messages[0].content, /full-length timed practice test every week/);
+    assert.equal(/one study day on each LR and RC question type/.test(prompt), learns, `score ${score}`);
+    assert.match(prompt, /last 2 months, the last study day of each week is a full timed practice test/);
   }
 });
 
