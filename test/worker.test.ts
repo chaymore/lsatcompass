@@ -312,3 +312,10 @@ test('plan prompt: foundation first below 160, practice focus at 160+', async ()
     assert.match(calls.find((c) => c.url.includes('openrouter'))!.body.messages[0].content, /full-length timed practice test every week/);
   }
 });
+
+test('plan prompt: no section scores means no claims about sections', async () => {
+  const { PLAN_SYSTEM, planPrompt } = await import('../src/prompts.ts');
+  const profile = validateProfile({ scaledScore: 152, targetScore: 165, timeline: 3, hours: 10, days: ['Mon', 'Wed'] });
+  assert.match(planPrompt(profile, []), /No section breakdown given/);
+  assert.match(PLAN_SYSTEM, /If no section breakdown is given, you do not know/);
+});
