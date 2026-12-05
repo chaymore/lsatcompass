@@ -1113,7 +1113,7 @@ function show(id) {
   $('site-foot').hidden = $('intro').hidden;
   $('progress').hidden = !$('intro').hidden; // no progress bar on the first screens
   $('restart').hidden = id === 'step-start';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Keep the scroll position. The browser only moves up if the new step is shorter.
   const heading = document.querySelector(`#${id} h2`);
   if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
 }
