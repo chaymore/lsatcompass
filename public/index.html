@@ -152,7 +152,10 @@
     .welcome { max-width: var(--form-width); margin-top: 32px; }
     .welcome p { font-size: 17px; line-height: 28px; color: var(--ink); }
     .welcome p + p { margin-top: 12px; }
-    .welcome .signature { font-family: var(--serif); font-size: 19px; color: var(--ink-muted); }
+    .signature { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+    .signature img { width: 52px; height: 52px; object-fit: cover; flex: none; }
+    .signature-name { display: block; font-family: var(--serif); font-size: 20px; line-height: 24px; color: var(--ink); }
+    .signature .label-caps { display: block; margin-top: 2px; }
     .lede { margin-top: 20px; max-width: 62ch; font-size: 17px; line-height: 28px; color: var(--ink); }
     .lede + .lede { margin-top: 12px; color: var(--ink-muted); }
 
@@ -633,7 +636,10 @@
     <div class="welcome">
       <p>Once you fill in your information, LSAT Compass will generate a custom plan for you and walk you through the journey you'll take to do well on the LSAT.</p>
       <p>As long as you can be consistent at practicing questions, writing down wrong answers, and correcting your reasoning, I can guarantee you will improve!</p>
-      <p class="signature">- Caleb Haymore, 180 scorer</p>
+      <div class="signature">
+        <img src="/caleb.jpg" alt="" width="52" height="52" />
+        <div><span class="signature-name">Caleb Haymore</span><span class="label-caps">180 LSAT scorer</span></div>
+      </div>
     </div>
   </section>
 
