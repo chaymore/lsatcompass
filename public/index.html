@@ -516,6 +516,12 @@
     .author-line { margin-top: 6px; color: var(--ink-muted); }
     .video { margin-top: 24px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-paper); }
     .video iframe { width: 100%; height: 100%; border: 0; }
+    .intro-video { max-width: var(--form-width); margin-top: 32px; }
+    .video-poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: var(--forest-deep); cursor: pointer; }
+    .video-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-poster .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 3px var(--surface-paper), 0 8px 24px rgba(0, 0, 0, 0.35); transition: transform 0.2s, box-shadow 0.2s; }
+    .video-poster .play::after { content: ''; position: absolute; left: 31px; top: 24px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent var(--surface-paper); }
+    .video-poster:hover .play, .video-poster:focus-visible .play { transform: scale(1.06); box-shadow: 0 0 0 3px var(--gold), 0 8px 24px rgba(0, 0, 0, 0.35); }
 
     /* Journal */
     .journal-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
@@ -597,6 +603,12 @@
     <h1>Get a free LSAT study plan</h1>
     <p class="lede">The LSAT doesn't have to be scary! Take the advice from a 180 scorer - what the LSAT really tests your ability to consistently study and improve over time, and anyone can do that.</p>
     <p class="lede">Use this tool to get a study plan and resource recommendations that will get you started.</p>
+    <div class="video intro-video">
+      <button type="button" class="video-poster" data-video="UI6WzgeXTrU" aria-label="Play Caleb's video">
+        <img src="https://i.ytimg.com/vi/UI6WzgeXTrU/maxresdefault.jpg" alt="" width="1280" height="720" onerror="if (this.src.includes('hqdefault')) { this.onerror = null; this.style.visibility = 'hidden'; } else { this.src = 'https://i.ytimg.com/vi/UI6WzgeXTrU/hqdefault.jpg'; }" />
+        <span class="play" aria-hidden="true"></span>
+      </button>
+    </div>
   </section>
 
   <ol class="progress" id="progress" aria-label="Progress">
@@ -769,7 +781,6 @@
             <p class="author-line">Hi, I'm Caleb. I scored a 180, and this is the path I followed: five steps from where you are to your goal.</p>
           </div>
         </div>
-        <div class="video" id="caleb-video" hidden></div>
 
         <div class="map" id="map">
           <img src="/img/map.webp" alt="An illustrated map. A dotted trail starts at a red marker, crosses a river, and climbs to a gold flag on a summit, with five numbered waypoints on the way." width="1600" height="893" loading="lazy" />
@@ -1521,16 +1532,15 @@ document.querySelectorAll('[data-cal]').forEach(btn => btn.addEventListener('cli
 // ---------- Caleb's video ----------
 
 // Paste a YouTube embed link here (https://www.youtube.com/embed/...) and the video shows up.
-const VIDEO_URL = '';
-if (VIDEO_URL) {
+// Videos load YouTube only when someone presses play, so the page stays fast and private.
+document.querySelectorAll('[data-video]').forEach(btn => btn.addEventListener('click', () => {
   const frame = document.createElement('iframe');
-  frame.src = VIDEO_URL;
-  frame.title = 'Caleb on how to study for the LSAT';
-  frame.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-  frame.loading = 'lazy';
-  $('caleb-video').appendChild(frame);
-  $('caleb-video').hidden = false;
-}
+  frame.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1&rel=0&playsinline=1`;
+  frame.title = "Caleb's video";
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
+  btn.replaceWith(frame);
+}));
 
 // ---------- contact form ----------
 
