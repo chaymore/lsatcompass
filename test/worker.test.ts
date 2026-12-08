@@ -339,22 +339,3 @@ test('plan prompt: no section scores means no claims about sections', async () =
   assert.match(planPrompt(profile, []), /No section breakdown given/);
   assert.match(PLAN_SYSTEM, /If no section breakdown is given, you do not know/);
 });
-
-test('plan form: each plan is saved and emailed to Caleb', async () => {
-  const { recordPlan, planEmailBody } = await import('../src/contact.ts');
-  const saved: string[] = [];
-  const sent: { subject: string; text: string }[] = [];
-  const env = {
-    DATA: { put: async (key: string) => { saved.push(key); } },
-    CONTACT_EMAIL: { send: async (m: { subject: string; text: string }) => { sent.push(m); } },
-  } as never;
-  const profile = validateProfile({ scaledScore: 150, targetScore: 165, timeline: 3, hours: 10, days: ['Mon', 'Wed'], concern: 'Timing' });
-  const result = await recordPlan(env, profile);
-  assert.equal(result.emailed, true);
-  assert.match(saved[0], /^plan:/);
-  assert.equal(sent[0].subject, 'New study plan: 150 to 165');
-  const body = planEmailBody(profile);
-  assert.match(body, /Study days: Mon, Wed/);
-  assert.match(body, /What is difficult: Timing/);
-  assert.match(body, /Section scores: not given/);
-});

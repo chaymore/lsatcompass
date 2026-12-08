@@ -1,8 +1,7 @@
 // LSAT Compass worker. Cloudflare serves everything in public/ as the website, and
 // sends requests that start with /api/ here.
 //
-//   POST /api/plan       profile -> diagnosis, weekly plan and picked resources (RAG);
-//                        the answers are also saved and emailed to Caleb
+//   POST /api/plan       profile -> diagnosis, weekly plan and picked resources (RAG)
 //   POST /api/chat       follow-up question -> tutor answer (RAG)
 //   POST /api/calendar   weekly plan -> a calendar URL students can subscribe to
 //   GET  /api/calendar/<id>.ics   that calendar (add ?download=1 to download it)
@@ -12,7 +11,7 @@
 
 import catalogFile from '../data/resources.json' with { type: 'json' };
 import { WEEK_DAYS, buildIcs, loadCalendar, saveCalendar, validStart } from './calendar.ts';
-import { deliverContact, recordPlan } from './contact.ts';
+import { deliverContact } from './contact.ts';
 import { complete, parseJsonObject } from './openrouter.ts';
 import { searchResources } from './pinecone.ts';
 import { CHAT_SYSTEM, PLAN_SYSTEM, chatContext, planPrompt, retrievalQuery } from './prompts.ts';
@@ -23,10 +22,10 @@ const catalog = catalogFile.resources as Resource[];
 const catalogById = new Map(catalog.map((r) => [r.id, r]));
 
 export default {
-  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/api/plan' && request.method === 'POST') return await plan(request, env, ctx);
+      if (url.pathname === '/api/plan' && request.method === 'POST') return await plan(request, env);
       if (url.pathname === '/api/chat' && request.method === 'POST') return await chat(request, env);
       if (url.pathname === '/api/calendar' && request.method === 'POST') return await createCalendar(request, env, url);
       const cal = url.pathname.match(/^\/api\/calendar\/([a-f0-9]{32})\.ics$/);
@@ -46,7 +45,7 @@ export default {
   },
 };
 
-async function plan(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+async function plan(request: Request, env: Env): Promise<Response> {
   if (!(await allowed(env.PLAN_LIMITER, request))) return json({ error: 'You made too many plans in 1 minute. Wait 1 minute, then try again.' }, 429);
   const body = await readJson(request);
   const profile = validateProfile(body.profile);
@@ -60,11 +59,6 @@ async function plan(request: Request, env: Env, ctx?: ExecutionContext): Promise
     maxTokens: 3000,
     json: true,
   });
-
-  // Save and email the plan after the response goes out, so the student does not wait.
-  const record = recordPlan(env, profile).catch((error) => console.error('Could not record the plan', error));
-  if (ctx) ctx.waitUntil(record);
-  else await record;
 
   const parsed = parseJsonObject(raw) as { diagnosis?: unknown; picks?: unknown };
   const allowedIds = new Set(resources.map((r) => r.id));
