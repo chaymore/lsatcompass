@@ -53,15 +53,20 @@ Then:
 1. Buy the domain in Cloudflare (Domain Registration → Register Domains), or if you already own it elsewhere, add it as a site in Cloudflare and switch its nameservers.
 2. The `routes` block at the bottom of `wrangler.jsonc` points lsatcompass.com and www.lsatcompass.com at the worker. Cloudflare creates the DNS records and HTTPS certificates on the next deploy. If a deploy fails with a DNS conflict, delete any existing `A`, `AAAA` or `CNAME` records for those names in Cloudflare's DNS page, then re-run the deploy.
 
-## Contact form email (one-time setup)
+## Form emails (one-time setup)
 
-The "Want a coach?" form saves every message in the `lsat-compass-data` KV namespace (keys start with `contact:`), then emails it to calebhaymore@gmail.com.
+Two forms save to the `lsat-compass-data` KV namespace, then email calebhaymore@gmail.com:
+
+| Form | KV key starts with | Email subject |
+|---|---|---|
+| "Want a coach?" contact form | `contact:` | Coaching request from {name} |
+| Study plan form (no name or email) | `plan:` | New study plan: {score} to {target} |
 
 1. In the Cloudflare dashboard, open **lsatcompass.com** → **Email** → **Email Routing**, and select **Enable Email Routing**. Let it add its DNS records.
 2. Under **Destination addresses**, add calebhaymore@gmail.com. Open the verification email in Gmail and select the link.
 3. Push any change to `main`, or re-run the deploy. New form messages now arrive by email. The sender is contact@lsatcompass.com, and **Reply** goes to the student.
 
-Until then, messages are still saved. To read them: Cloudflare dashboard → **Storage & databases** → **KV** → `lsat-compass-data`.
+Until then, messages and plans are still saved. To read them: Cloudflare dashboard → **Storage & databases** → **KV** → `lsat-compass-data`.
 
 ## Calendar links
 
